@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | ميرمية للعقارات والأراضي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark-900 text-white font-cairo">
+
+    <!-- Top bar -->
+    <nav class="bg-dark-900/90 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    </div>
+                    <span class="text-xl font-bold text-gold-400">لوحة تحكم ميرمية</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="index.html" class="text-gray-300 hover:text-gold-400 transition text-sm">عرض الموقع</a>
+                    <button id="logoutBtn" class="hidden bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-4 py-2 rounded-lg text-sm font-semibold transition">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section id="loginSection" class="min-h-screen flex items-center justify-center px-4">
+        <div class="bg-dark-800 rounded-2xl p-8 border border-white/5 w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-2 text-center">تسجيل دخول المسؤول</h2>
+            <p class="text-gray-400 text-sm text-center mb-6">أدخل بيانات الحساب اللي أنشأته في Firebase</p>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <input id="loginEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <input id="loginPassword" type="password" required placeholder="كلمة المرور" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <p id="loginError" class="hidden text-red-400 text-sm"></p>
+                <button type="submit" class="w-full bg-gold-500 text-dark-900 py-3 rounded-xl font-bold hover:bg-gold-400 transition">دخول</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboardSection" class="hidden py-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Seed helper -->
+            <div class="bg-dark-800 rounded-2xl p-6 border border-white/5 mb-8 flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h3 class="font-bold mb-1">تعبئة عقارات تجريبية</h3>
+                    <p class="text-gray-400 text-sm">يضيف 6 عقارات جاهزة كبداية سريعة — استخدمه مرة وحدة فقط.</p>
+                </div>
+                <button id="seedBtn" class="bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-5 py-2.5 rounded-lg font-semibold text-sm transition">إضافة عقارات تجريبية</button>
+            </div>
+
+            <!-- Add / Edit form -->
+            <div class="bg-dark-800 rounded-2xl p-8 border border-white/5 mb-8">
+                <h3 id="formHeading" class="text-xl font-bold mb-6">إضافة عقار جديد</h3>
+                <form id="propertyForm" class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input id="fTitle" type="text" required placeholder="عنوان العقار (مثال: فيلا فاخرة 5 غرف)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <input id="fLocation" type="text" required placeholder="الموقع (مثال: قلقيلية - مركز المدينة)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    </div>
+                    <textarea id="fDescription" rows="3" required placeholder="وصف العقار" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
+                    <input id="fImage" type="url" required placeholder="رابط صورة العقار (URL)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <select id="fType" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
+                            <option value="villa">🏡 فيلا</option>
+                            <option value="apartment">🏢 شقة</option>
+                            <option value="land">🌳 أرض</option>
+                        </select>
+                        <select id="fStatus" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
+                            <option value="sale">للبيع</option>
+                            <option value="rent">للإيجار</option>
+                        </select>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <input id="fFeature1" type="text" placeholder="ميزة 1 (مثال: 🛏️ 5 غرف)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <input id="fFeature2" type="text" placeholder="ميزة 2 (مثال: 🚿 4 حمامات)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <input id="fFeature3" type="text" placeholder="ميزة 3 (مثال: 📐 450 م²)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    </div>
+                    <input id="fWhatsapp" type="text" placeholder="نص رسالة واتساب (اختياري، مثال: مرحباً، أنا مهتم بفيلا الياسمين)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    <div class="flex gap-3">
+                        <button id="submitBtn" type="submit" class="bg-gold-500 text-dark-900 px-6 py-3 rounded-xl font-bold hover:bg-gold-400 transition">إضافة العقار</button>
+                        <button id="cancelEditBtn" type="button" class="hidden bg-white/10 px-6 py-3 rounded-xl font-bold hover:bg-white/20 transition">إلغاء التعديل</button>
+                    </div>
+                    <p id="formMsg" class="hidden text-sm"></p>
+                </form>
+            </div>
+
+            <!-- Existing properties list -->
+            <div class="bg-dark-800 rounded-2xl p-8 border border-white/5">
+                <h3 class="text-xl font-bold mb-6">العقارات الحالية</h3>
+                <div id="propertiesList" class="space-y-3">
+                    <p class="text-gray-400 text-sm">جارٍ التحميل...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { auth, db } from './firebase-init.js';
+        import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            collection, query, orderBy, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        const loginSection = document.getElementById('loginSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+
+        // --- Auth ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loginSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                loginSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.classList.add('hidden');
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                loginError.textContent = 'خطأ في الإيميل أو كلمة المرور';
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // --- Form elements ---
+        const form = document.getElementById('propertyForm');
+        const formHeading = document.getElementById('formHeading');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const formMsg = document.getElementById('formMsg');
+        const fTitle = document.getElementById('fTitle');
+        const fLocation = document.getElementById('fLocation');
+        const fDescription = document.getElementById('fDescription');
+        const fImage = document.getElementById('fImage');
+        const fType = document.getElementById('fType');
+        const fStatus = document.getElementById('fStatus');
+        const fFeature1 = document.getElementById('fFeature1');
+        const fFeature2 = document.getElementById('fFeature2');
+        const fFeature3 = document.getElementById('fFeature3');
+        const fWhatsapp = document.getElementById('fWhatsapp');
+
+        let editingId = null;
+
+        function resetForm() {
+            editingId = null;
+            form.reset();
+            formHeading.textContent = 'إضافة عقار جديد';
+            submitBtn.textContent = 'إضافة العقار';
+            cancelEditBtn.classList.add('hidden');
+        }
+
+        cancelEditBtn.addEventListener('click', resetForm);
+
+        async function startEdit(id) {
+            const snap = await getDoc(doc(db, 'properties', id));
+            if (!snap.exists()) return;
+            const p = snap.data();
+            editingId = id;
+            fTitle.value = p.title || '';
+            fLocation.value = p.location || '';
+            fDescription.value = p.description || '';
+            fImage.value = p.image || '';
+            fType.value = p.type || 'villa';
+            fStatus.value = p.status || 'sale';
+            fFeature1.value = (p.features && p.features[0]) || '';
+            fFeature2.value = (p.features && p.features[1]) || '';
+            fFeature3.value = (p.features && p.features[2]) || '';
+            fWhatsapp.value = p.whatsappText || '';
+            formHeading.textContent = 'تعديل العقار';
+            submitBtn.textContent = 'حفظ التعديلات';
+            cancelEditBtn.classList.remove('hidden');
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function handleDelete(id) {
+            if (!confirm('متأكد إنك بدك تحذف هذا العقار؟ هذا الإجراء لا يمكن التراجع عنه.')) return;
+            await deleteDoc(doc(db, 'properties', id));
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                title: fTitle.value.trim(),
+                location: fLocation.value.trim(),
+                description: fDescription.value.trim(),
+                image: fImage.value.trim(),
+                type: fType.value,
+                status: fStatus.value,
+                features: [fFeature1.value.trim(), fFeature2.value.trim(), fFeature3.value.trim()].filter(Boolean),
+                whatsappText: fWhatsapp.value.trim(),
+            };
+            try {
+                if (editingId) {
+                    await updateDoc(doc(db, 'properties', editingId), data);
+                    formMsg.textContent = 'تم حفظ التعديلات بنجاح.';
+                } else {
+                    data.createdAt = serverTimestamp();
+                    await addDoc(collection(db, 'properties'), data);
+                    formMsg.textContent = 'تمت إضافة العقار بنجاح.';
+                }
+                formMsg.classList.remove('hidden', 'text-red-400');
+                formMsg.classList.add('text-gold-400');
+                resetForm();
+                setTimeout(() => formMsg.classList.add('hidden'), 3000);
+            } catch (err) {
+                formMsg.textContent = 'حدث خطأ، حاول مرة ثانية.';
+                formMsg.classList.remove('hidden');
+                formMsg.classList.add('text-red-400');
+                console.error(err);
+            }
+        });
+
+        // --- Live list ---
+        const listEl = document.getElementById('propertiesList');
+        const q = query(collection(db, 'properties'), orderBy('createdAt', 'desc'));
+        onSnapshot(q, (snapshot) => {
+            if (snapshot.empty) {
+                listEl.innerHTML = '<p class="text-gray-400 text-sm">لا توجد عقارات مضافة بعد.</p>';
+                return;
+            }
+            listEl.innerHTML = '';
+            snapshot.forEach((docSnap) => {
+                const p = docSnap.data();
+                const row = document.createElement('div');
+                row.className = 'bg-dark-900 rounded-xl p-4 flex justify-between items-center border border-white/5 flex-wrap gap-3';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-bold">${escapeHtml(p.title || '')}</div>
+                        <div class="text-sm text-gray-400">📍 ${escapeHtml(p.location || '')} — ${p.status === 'rent' ? 'للإيجار' : 'للبيع'}</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button data-id="${docSnap.id}" class="edit-btn bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-3 py-1.5 rounded-lg text-sm transition">تعديل</button>
+                        <button data-id="${docSnap.id}" class="delete-btn bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white px-3 py-1.5 rounded-lg text-sm transition">حذف</button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+            listEl.querySelectorAll('.edit-btn').forEach((btn) => btn.addEventListener('click', () => startEdit(btn.dataset.id)));
+            listEl.querySelectorAll('.delete-btn').forEach((btn) => btn.addEventListener('click', () => handleDelete(btn.dataset.id)));
+        });
+
+        // --- Seed sample data ---
+        document.getElementById('seedBtn').addEventListener('click', async () => {
+            if (!confirm('راح تُضاف 6 عقارات تجريبية جاهزة. متابعة؟')) return;
+            const samples = [
+                { title: 'فيلا فاخرة 5 غرف', location: 'قلقيلية - مركز المدينة', description: 'فيلا حديثة بتصميم عصري، مسبح خاص، حديقة واسعة، قريبة من الخدمات', image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600', type: 'villa', status: 'sale', features: ['🛏️ 5 غرف', '🚿 4 حمامات', '📐 450 م²'], whatsappText: 'مرحباً، أنا مهتم بفيلا الياسمين' },
+                { title: 'شقة مطلة على البحر', location: 'عزون - الشارع الرئيسي', description: 'شقة فاخرة بإطلالة بحرية خلابة، مفروشة بالكامل، موقف خاص', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600', type: 'apartment', status: 'rent', features: ['🛏️ 3 غرف', '🚿 2 حمامات', '📐 180 م²'], whatsappText: 'مرحباً، أنا مهتم بشقة الشاطئ' },
+                { title: 'أرض استثمارية سكنية', location: 'كفر ثلث - المنطقة الشمالية', description: 'أرض مميزة على شارعين، مرخصة للبناء حتى 4 أدوار، موقع استراتيجي', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600', type: 'land', status: 'sale', features: ['📐 900 م²', '📜 سند إلكتروني', '🚗 شارع 30م'], whatsappText: 'مرحباً، أنا مهتم بأرض الفيصلية' },
+                { title: 'فيلا دوبلكس حديثة', location: 'حبلة - حي الوسط', description: 'تصميم مودرن، مجلس خارجي، غرفة خادمة، كراج لسيارتين', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600', type: 'villa', status: 'sale', features: ['🛏️ 6 غرف', '🚿 5 حمامات', '📐 380 م²'], whatsappText: 'مرحباً، أنا مهتم بفيلا العقيق' },
+                { title: 'شقة عائلية واسعة', location: 'جيت - المنطقة الجنوبية', description: 'قريبة من المدارس والمستشفيات، مدخل خاص، مصعد', image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600', type: 'apartment', status: 'rent', features: ['🛏️ 4 غرف', '🚿 3 حمامات', '📐 220 م²'], whatsappText: 'مرحباً، أنا مهتم بشقة النرجس' },
+                { title: 'أرض تجارية مميزة', location: 'الفندق - الشارع العام', description: 'على طريق رئيسي، مرخصة تجاري، فرصة استثمارية نادرة', image: 'https://images.unsplash.com/photo-1500076656116-558758c991c1?w=600', type: 'land', status: 'sale', features: ['📐 1,200 م²', '📜 رخصة تجارية', '🚗 شارع 60م'], whatsappText: 'مرحباً، أنا مهتم بأرض العزيزية' },
+            ];
+            for (const s of samples) {
+                await addDoc(collection(db, 'properties'), { ...s, createdAt: serverTimestamp() });
+            }
+        });
+    </script>
+</body>
+</html>
