@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميرمية للعقارات والأراضي | بيع وشراء العقارات والأراضي</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark-900 text-white font-cairo">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 bg-dark-900/90 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    </div>
+                    <span class="text-2xl font-bold text-gold-400">ميرمية للعقارات والأراضي</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-gray-300 hover:text-gold-400 transition">الرئيسية</a>
+                    <a href="#properties" class="text-gray-300 hover:text-gold-400 transition">عقاراتنا</a>
+                    <a href="#about" class="text-gray-300 hover:text-gold-400 transition">من نحن</a>
+                    <a href="#contact" class="text-gray-300 hover:text-gold-400 transition">تواصل معنا</a>
+                    <a href="https://wa.me/972566120431" target="_blank" class="bg-gold-500 text-dark-900 px-6 py-2.5 rounded-full font-bold hover:bg-gold-400 transition">واتساب</a>
+                </div>
+                <button id="menuBtn" class="md:hidden text-white">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-dark-800 border-t border-white/10 px-4 py-4">
+            <a href="#home" class="block py-2 text-gray-300 hover:text-gold-400">الرئيسية</a>
+            <a href="#properties" class="block py-2 text-gray-300 hover:text-gold-400">عقاراتنا</a>
+            <a href="#about" class="block py-2 text-gray-300 hover:text-gold-400">من نحن</a>
+            <a href="#contact" class="block py-2 text-gray-300 hover:text-gold-400">تواصل معنا</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="slide-up" style="animation-delay: 0.2s;">
+                <span class="inline-block bg-gold-500/20 text-gold-400 px-5 py-2 rounded-full text-sm font-semibold mb-6 border border-gold-500/30">✨ خبرة 15 عاماً في سوق العقار</span>
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 leading-tight">
+                    اكتشف عقار <span class="text-gold-400">أحلامك</span><br>بين يديك
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                    نقدم لك أفضل العقارات والأراضي بأسعار تنافسية مع ضمانات قانونية كاملة. بيتك الجديد يبدأ من هنا.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#properties" class="bg-gold-500 text-dark-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-gold-400 transition shadow-lg shadow-gold-500/25">
+                        تصفح العقارات 🏘️
+                    </a>
+                    <a href="https://wa.me/972566120431" target="_blank" class="border-2 border-white/30 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white/10 transition">
+                        تواصل عبر واتساب 💬
+                    </a>
+                </div>
+            </div>
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 slide-up" style="animation-delay: 0.5s;">
+                <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div class="text-3xl font-bold text-gold-400">+500</div>
+                    <div class="text-gray-400 mt-1">عقار مباع</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div class="text-3xl font-bold text-gold-400">+120</div>
+                    <div class="text-gray-400 mt-1">عميل سعيد</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div class="text-3xl font-bold text-gold-400">15</div>
+                    <div class="text-gray-400 mt-1">سنة خبرة</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
+                    <div class="text-3xl font-bold text-gold-400">100%</div>
+                    <div class="text-gray-400 mt-1">ضمان قانوني</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Properties Section -->
+    <section id="properties" class="py-24 bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-gold-400 font-semibold text-sm tracking-wider">🏡 عقاراتنا المميزة</span>
+                <h2 class="text-3xl md:text-5xl font-bold mt-3 mb-4">اختر عقارك المثالي</h2>
+                <p class="text-gray-400 max-w-xl mx-auto">نقدم تشكيلة واسعة من الفلل والشقق والأراضي في أفضل المواقع</p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button onclick="filterProperties('all')" class="filter-btn active bg-gold-500 text-dark-900 px-6 py-2.5 rounded-full font-semibold transition" data-filter="all">الكل</button>
+                <button onclick="filterProperties('villa')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="villa">🏡 فلل</button>
+                <button onclick="filterProperties('apartment')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="apartment">🏢 شقق</button>
+                <button onclick="filterProperties('land')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="land">🌳 أراضي</button>
+            </div>
+
+            <!-- Properties Grid (filled dynamically from Firestore) -->
+            <div id="propertiesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <p class="text-gray-400 text-center" style="grid-column: 1 / -1;">جارٍ تحميل العقارات...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section id="about" class="py-24 bg-dark-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-gold-400 font-semibold text-sm tracking-wider">⭐ لماذا نحن</span>
+                <h2 class="text-3xl md:text-5xl font-bold mt-3 mb-4">نبني الثقة قبل العقار</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-dark-800 rounded-2xl p-8 text-center border border-white/5 card-hover">
+                    <div class="w-16 h-16 bg-gold-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl">⚖️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">ضمان قانوني كامل</h3>
+                    <p class="text-gray-400">جميع عقاراتنا مفحوصة قانونياً مع سندات إلكترونية موثقة من وزارة العدل</p>
+                </div>
+                <div class="bg-dark-800 rounded-2xl p-8 text-center border border-white/5 card-hover">
+                    <div class="w-16 h-16 bg-gold-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl">💰</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">أفضل الأسعار</h3>
+                    <p class="text-gray-400">نضمن لك أفضل سعر في السوق مع خيارات تقسيط مرنة تناسب ميزانيتك</p>
+                </div>
+                <div class="bg-dark-800 rounded-2xl p-8 text-center border border-white/5 card-hover">
+                    <div class="w-16 h-16 bg-gold-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <span class="text-3xl">🤝</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">خدمة 24/7</h3>
+                    <p class="text-gray-400">فريق متخصص جاهز لمساعدتك في أي وقت، قبل البيع وبعده</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 bg-dark-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-gold-400 font-semibold text-sm tracking-wider">📞 تواصل معنا</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-3 mb-6">جاهزون لمساعدتك في اختيار عقارك</h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">سواء كنت تبحث عن بيت الأحلام أو فرصة استثمارية، فريقنا جاهز ليرشدك خطوة بخطوة. تواصل معنا الآن واحصل على استشارة مجانية.</p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gold-500/20 rounded-xl flex items-center justify-center">
+                                <span class="text-xl">📱</span>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">الهاتف / واتساب</div>
+                                <div class="font-bold text-lg">+972 56-612-0431</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gold-500/20 rounded-xl flex items-center justify-center">
+                                <span class="text-xl">📧</span>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">البريد الإلكتروني</div>
+                                <div class="font-bold text-lg">info@mirmiya-realestate.com</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gold-500/20 rounded-xl flex items-center justify-center">
+                                <span class="text-xl">📍</span>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-400">العنوان</div>
+                                <div class="font-bold text-lg">شارع القدس - قلقيلية</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-dark-900 rounded-2xl p-8 border border-white/5">
+                    <h3 class="text-2xl font-bold mb-6">أرسل لنا رسالتك</h3>
+                    <form onsubmit="event.preventDefault(); alert('تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.');" class="space-y-4">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <input type="text" placeholder="الاسم الكامل" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                            <input type="tel" placeholder="رقم الجوال" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        </div>
+                        <input type="email" placeholder="البريد الإلكتروني" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <select class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-gray-400 focus:outline-none focus:border-gold-500 transition">
+                            <option>نوع العقار المطلوب</option>
+                            <option>فيلا</option>
+                            <option>شقة</option>
+                            <option>أرض</option>
+                            <option>استثمار</option>
+                        </select>
+                        <textarea rows="4" placeholder="تفاصيل إضافية..." class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
+                        <button type="submit" class="w-full bg-gold-500 text-dark-900 py-4 rounded-xl font-bold text-lg hover:bg-gold-400 transition">إرسال الرسالة 📨</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-900 border-t border-white/5 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-dark-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        </div>
+                        <span class="text-2xl font-bold text-gold-400">ميرمية للعقارات والأراضي</span>
+                    </div>
+                    <p class="text-gray-400 max-w-sm">شريكك الموثوق في عالم العقار. نقدم خدمات بيع وشراء وإيجار العقارات والأراضي بأعلى معايير الجودة والشفافية.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-gold-400 transition">الرئيسية</a></li>
+                        <li><a href="#properties" class="hover:text-gold-400 transition">عقاراتنا</a></li>
+                        <li><a href="#about" class="hover:text-gold-400 transition">من نحن</a></li>
+                        <li><a href="#contact" class="hover:text-gold-400 transition">تواصل معنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">تابعنا</h4>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📘</a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📸</a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">🐦</a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">💼</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 text-center text-gray-500">
+                <p>© 2026 ميرمية للعقارات والأراضي. جميع الحقوق محفوظة. · <a href="admin.html" class="hover:text-gold-400 transition">لوحة التحكم</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/972566120431" target="_blank" class="fixed bottom-6 left-6 z-50 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 hover:scale-110 transition">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </a>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('mobileMenu').classList.add('hidden');
+            });
+        });
+
+        // Property Filter
+        function filterProperties(type) {
+            const cards = document.querySelectorAll('.property-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => {
+                if(btn.dataset.filter === type) {
+                    btn.classList.add('bg-gold-500', 'text-dark-900');
+                    btn.classList.remove('bg-white/10', 'text-gray-300');
+                } else {
+                    btn.classList.remove('bg-gold-500', 'text-dark-900');
+                    btn.classList.add('bg-white/10', 'text-gray-300');
+                }
+            });
+
+            cards.forEach(card => {
+                if(type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'block';
+                    card.style.animation = 'fadeIn 0.5s ease forwards';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+    <!-- Live properties feed from Firestore -->
+    <script type="module">
+        import { db } from './firebase-init.js';
+        import { collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        const grid = document.getElementById('propertiesGrid');
+        const q = query(collection(db, 'properties'), orderBy('createdAt', 'desc'));
+
+        onSnapshot(q, (snapshot) => {
+            if (snapshot.empty) {
+                grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">لا توجد عقارات مضافة حالياً.</p>';
+                return;
+            }
+            grid.innerHTML = '';
+            snapshot.forEach((docSnap) => {
+                const p = docSnap.data();
+                const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
+                const statusClass = p.status === 'rent' ? 'bg-green-500 text-white' : 'bg-gold-500 text-dark-900';
+                const features = (p.features || []).map(f => `<span>${escapeHtml(f)}</span>`).join('');
+                const waText = encodeURIComponent(p.whatsappText || ('مرحباً، أنا مهتم بـ ' + (p.title || '')));
+
+                const card = document.createElement('div');
+                card.className = 'property-card card-hover bg-dark-900 rounded-2xl overflow-hidden border border-white/5';
+                card.dataset.type = p.type || 'villa';
+                card.innerHTML = `
+                    <div class="relative h-64 overflow-hidden">
+                        <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.title || '')}" class="w-full h-full object-cover hover:scale-110 transition duration-700">
+                        <div class="absolute top-4 right-4 ${statusClass} px-3 py-1 rounded-full text-sm font-bold">${statusLabel}</div>
+                        <div class="absolute bottom-4 left-4 bg-dark-900/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm">📍 ${escapeHtml(p.location || '')}</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">${escapeHtml(p.title || '')}</h3>
+                        <p class="text-gray-400 text-sm mb-4">${escapeHtml(p.description || '')}</p>
+                        <div class="flex gap-4 text-sm text-gray-400 mb-4">${features}</div>
+                        <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                            <span class="text-xl font-bold text-gold-400">السعر حسب الطلب 💬</span>
+                            <a href="https://wa.me/972566120431?text=${waText}" target="_blank" class="bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-4 py-2 rounded-lg transition font-semibold text-sm">تفاصيل</a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }, (error) => {
+            grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">تعذّر تحميل العقارات حالياً.</p>';
+            console.error(error);
+        });
+    </script>
+</body>
+</html>
