@@ -93,11 +93,33 @@
             </div>
 
             <!-- Filter Buttons -->
-            <div class="flex flex-wrap justify-center gap-3 mb-12">
-                <button onclick="filterProperties('all')" class="filter-btn active bg-gold-500 text-dark-900 px-6 py-2.5 rounded-full font-semibold transition" data-filter="all">الكل</button>
-                <button onclick="filterProperties('villa')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="villa">🏡 فلل</button>
-                <button onclick="filterProperties('apartment')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="apartment">🏢 شقق</button>
-                <button onclick="filterProperties('land')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="land">🌳 أراضي</button>
+            <div class="flex flex-wrap justify-center gap-3 mb-6">
+                <button onclick="setTypeFilter('all')" class="filter-btn active bg-gold-500 text-dark-900 px-6 py-2.5 rounded-full font-semibold transition" data-filter="all">الكل</button>
+                <button onclick="setTypeFilter('villa')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="villa">🏡 فلل</button>
+                <button onclick="setTypeFilter('apartment')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="apartment">🏢 شقق</button>
+                <button onclick="setTypeFilter('land')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="land">🌳 أراضي</button>
+            </div>
+
+            <!-- Price / Area range filters -->
+            <div class="flex flex-wrap justify-center items-end gap-3 mb-12">
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">السعر من ($)</label>
+                    <input id="minPrice" type="number" min="0" placeholder="0" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">السعر إلى ($)</label>
+                    <input id="maxPrice" type="number" min="0" placeholder="بدون حد" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">المساحة من (م²)</label>
+                    <input id="minArea" type="number" min="0" placeholder="0" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">المساحة إلى (م²)</label>
+                    <input id="maxArea" type="number" min="0" placeholder="بدون حد" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                </div>
+                <button onclick="applyPriceAreaFilter()" class="bg-gold-500 text-dark-900 px-5 py-2 rounded-lg font-semibold text-sm hover:bg-gold-400 transition">تطبيق الفلتر</button>
+                <button onclick="resetAllFilters()" class="bg-white/10 text-gray-300 px-5 py-2 rounded-lg font-semibold text-sm hover:bg-white/20 transition">إعادة تعيين</button>
             </div>
 
             <!-- Properties Grid (filled dynamically from Firestore) -->
@@ -265,31 +287,6 @@
             });
         });
 
-        // Property Filter
-        function filterProperties(type) {
-            const cards = document.querySelectorAll('.property-card');
-            const buttons = document.querySelectorAll('.filter-btn');
-
-            buttons.forEach(btn => {
-                if(btn.dataset.filter === type) {
-                    btn.classList.add('bg-gold-500', 'text-dark-900');
-                    btn.classList.remove('bg-white/10', 'text-gray-300');
-                } else {
-                    btn.classList.remove('bg-gold-500', 'text-dark-900');
-                    btn.classList.add('bg-white/10', 'text-gray-300');
-                }
-            });
-
-            cards.forEach(card => {
-                if(type === 'all' || card.dataset.type === type) {
-                    card.style.display = 'block';
-                    card.style.animation = 'fadeIn 0.5s ease forwards';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-
         // Contact form -> WhatsApp
         document.getElementById('contactForm').addEventListener('submit', function (e) {
             e.preventDefault();
@@ -320,42 +317,109 @@
         }
 
         const grid = document.getElementById('propertiesGrid');
+        let allProperties = [];
+        let activeType = 'all';
+
+        function buildCard(p) {
+            const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
+            const statusClass = p.status === 'rent' ? 'bg-green-500 text-white' : 'bg-gold-500 text-dark-900';
+            const features = (p.features || []).map(f => `<span>${escapeHtml(f)}</span>`).join('');
+            const waText = encodeURIComponent(p.whatsappText || ('مرحباً، أنا مهتم بـ ' + (p.title || '')));
+            const priceLabel = (typeof p.price === 'number' && p.price > 0)
+                ? `$${p.price.toLocaleString('en-US')}`
+                : 'السعر حسب الطلب 💬';
+
+            let isNew = false;
+            if (p.createdAt && typeof p.createdAt.toDate === 'function') {
+                const days = (Date.now() - p.createdAt.toDate().getTime()) / (1000 * 60 * 60 * 24);
+                isNew = days <= 7;
+            }
+
+            const card = document.createElement('div');
+            card.className = 'property-card card-hover bg-dark-900 rounded-2xl overflow-hidden border border-white/5';
+            card.dataset.type = p.type || 'villa';
+            card.innerHTML = `
+                <div class="relative h-64 overflow-hidden">
+                    <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.title || '')}" class="w-full h-full object-cover hover:scale-110 transition duration-700">
+                    <div class="absolute top-4 right-4 ${statusClass} px-3 py-1 rounded-full text-sm font-bold">${statusLabel}</div>
+                    ${isNew ? '<div class="absolute top-4 left-4 bg-gold-400 text-dark-900 px-3 py-1 rounded-full text-xs font-bold">🆕 جديد</div>' : ''}
+                    <div class="absolute bottom-4 left-4 bg-dark-900/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm">📍 ${escapeHtml(p.location || '')}</div>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-xl font-bold mb-2">${escapeHtml(p.title || '')}</h3>
+                    <p class="text-gray-400 text-sm mb-4">${escapeHtml(p.description || '')}</p>
+                    <div class="flex gap-4 text-sm text-gray-400 mb-4">${features}</div>
+                    <div class="flex justify-between items-center pt-4 border-t border-white/10">
+                        <span class="text-xl font-bold text-gold-400">${priceLabel}</span>
+                        <a href="https://wa.me/972566120431?text=${waText}" target="_blank" class="bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-4 py-2 rounded-lg transition font-semibold text-sm">تفاصيل</a>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function renderProperties() {
+            const minPrice = parseFloat(document.getElementById('minPrice').value);
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value);
+            const minArea = parseFloat(document.getElementById('minArea').value);
+            const maxArea = parseFloat(document.getElementById('maxArea').value);
+            const hasPriceFilter = !isNaN(minPrice) || !isNaN(maxPrice);
+            const hasAreaFilter = !isNaN(minArea) || !isNaN(maxArea);
+
+            const filtered = allProperties.filter((p) => {
+                if (activeType !== 'all' && p.type !== activeType) return false;
+                if (hasPriceFilter) {
+                    if (typeof p.price !== 'number') return false;
+                    if (!isNaN(minPrice) && p.price < minPrice) return false;
+                    if (!isNaN(maxPrice) && p.price > maxPrice) return false;
+                }
+                if (hasAreaFilter) {
+                    if (typeof p.areaSqm !== 'number') return false;
+                    if (!isNaN(minArea) && p.areaSqm < minArea) return false;
+                    if (!isNaN(maxArea) && p.areaSqm > maxArea) return false;
+                }
+                return true;
+            });
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">لا توجد عقارات مطابقة لهذا البحث.</p>';
+                return;
+            }
+            filtered.forEach((p) => grid.appendChild(buildCard(p)));
+        }
+
+        window.setTypeFilter = function (type) {
+            activeType = type;
+            document.querySelectorAll('.filter-btn').forEach((btn) => {
+                if (btn.dataset.filter === type) {
+                    btn.classList.add('bg-gold-500', 'text-dark-900');
+                    btn.classList.remove('bg-white/10', 'text-gray-300');
+                } else {
+                    btn.classList.remove('bg-gold-500', 'text-dark-900');
+                    btn.classList.add('bg-white/10', 'text-gray-300');
+                }
+            });
+            renderProperties();
+        };
+
+        window.applyPriceAreaFilter = function () {
+            renderProperties();
+        };
+
+        window.resetAllFilters = function () {
+            document.getElementById('minPrice').value = '';
+            document.getElementById('maxPrice').value = '';
+            document.getElementById('minArea').value = '';
+            document.getElementById('maxArea').value = '';
+            window.setTypeFilter('all');
+        };
+
         const q = query(collection(db, 'properties'), orderBy('createdAt', 'desc'));
 
         onSnapshot(q, (snapshot) => {
-            if (snapshot.empty) {
-                grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">لا توجد عقارات مضافة حالياً.</p>';
-                return;
-            }
-            grid.innerHTML = '';
-            snapshot.forEach((docSnap) => {
-                const p = docSnap.data();
-                const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
-                const statusClass = p.status === 'rent' ? 'bg-green-500 text-white' : 'bg-gold-500 text-dark-900';
-                const features = (p.features || []).map(f => `<span>${escapeHtml(f)}</span>`).join('');
-                const waText = encodeURIComponent(p.whatsappText || ('مرحباً، أنا مهتم بـ ' + (p.title || '')));
-
-                const card = document.createElement('div');
-                card.className = 'property-card card-hover bg-dark-900 rounded-2xl overflow-hidden border border-white/5';
-                card.dataset.type = p.type || 'villa';
-                card.innerHTML = `
-                    <div class="relative h-64 overflow-hidden">
-                        <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.title || '')}" class="w-full h-full object-cover hover:scale-110 transition duration-700">
-                        <div class="absolute top-4 right-4 ${statusClass} px-3 py-1 rounded-full text-sm font-bold">${statusLabel}</div>
-                        <div class="absolute bottom-4 left-4 bg-dark-900/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm">📍 ${escapeHtml(p.location || '')}</div>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold mb-2">${escapeHtml(p.title || '')}</h3>
-                        <p class="text-gray-400 text-sm mb-4">${escapeHtml(p.description || '')}</p>
-                        <div class="flex gap-4 text-sm text-gray-400 mb-4">${features}</div>
-                        <div class="flex justify-between items-center pt-4 border-t border-white/10">
-                            <span class="text-xl font-bold text-gold-400">السعر حسب الطلب 💬</span>
-                            <a href="https://wa.me/972566120431?text=${waText}" target="_blank" class="bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-4 py-2 rounded-lg transition font-semibold text-sm">تفاصيل</a>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
+            allProperties = snapshot.docs.map((docSnap) => docSnap.data());
+            renderProperties();
         }, (error) => {
             grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">تعذّر تحميل العقارات حالياً.</p>';
             console.error(error);

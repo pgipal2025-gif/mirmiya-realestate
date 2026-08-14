@@ -68,7 +68,15 @@
                         <input id="fLocation" type="text" required placeholder="الموقع (مثال: قلقيلية - مركز المدينة)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                     </div>
                     <textarea id="fDescription" rows="3" required placeholder="وصف العقار" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
-                    <input id="fImage" type="url" required placeholder="رابط صورة العقار (URL)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+
+                    <div class="bg-dark-900 border border-white/10 rounded-xl p-4">
+                        <label class="block text-gray-400 text-sm mb-2">صورة العقار</label>
+                        <input id="fImageFile" type="file" accept="image/*" class="w-full text-sm text-gray-300 mb-2">
+                        <p id="uploadStatus" class="hidden text-sm mb-2"></p>
+                        <input id="fImage" type="url" required placeholder="رابط صورة العقار (يتعبى تلقائياً بعد الرفع، أو الصقي رابط جاهز)" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <img id="imagePreview" class="hidden w-full h-40 object-cover rounded-lg mt-3">
+                    </div>
+
                     <div class="grid md:grid-cols-2 gap-4">
                         <select id="fType" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
                             <option value="villa">🏡 فيلا</option>
@@ -79,6 +87,10 @@
                             <option value="sale">للبيع</option>
                             <option value="rent">للإيجار</option>
                         </select>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input id="fPrice" type="number" min="0" placeholder="السعر بالدولار $ (اختياري — يظهر بدلها 'السعر حسب الطلب')" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <input id="fArea" type="number" min="0" placeholder="المساحة بالمتر المربع (اختياري، للفلترة)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                     </div>
                     <div class="grid md:grid-cols-3 gap-4">
                         <input id="fFeature1" type="text" placeholder="ميزة 1 (مثال: 🛏️ 5 غرف)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
@@ -161,18 +173,73 @@
         const fLocation = document.getElementById('fLocation');
         const fDescription = document.getElementById('fDescription');
         const fImage = document.getElementById('fImage');
+        const fImageFile = document.getElementById('fImageFile');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const imagePreview = document.getElementById('imagePreview');
         const fType = document.getElementById('fType');
         const fStatus = document.getElementById('fStatus');
+        const fPrice = document.getElementById('fPrice');
+        const fArea = document.getElementById('fArea');
         const fFeature1 = document.getElementById('fFeature1');
         const fFeature2 = document.getElementById('fFeature2');
         const fFeature3 = document.getElementById('fFeature3');
         const fWhatsapp = document.getElementById('fWhatsapp');
+
+        // --- Image upload (imgbb — free, no card required) ---
+        // Get a free key at https://api.imgbb.com/ and paste it below.
+        const IMGBB_API_KEY = 'e82a114d5766f8038ea549a7dd69e1bf';
+
+        fImageFile.addEventListener('change', async () => {
+            const file = fImageFile.files[0];
+            if (!file) return;
+            if (IMGBB_API_KEY === 'PASTE_YOUR_IMGBB_KEY_HERE') {
+                uploadStatus.textContent = 'رفع الصور غير مفعّل بعد — الصقي رابط صورة يدوياً بالخانة تحت.';
+                uploadStatus.classList.remove('hidden', 'text-gold-400');
+                uploadStatus.classList.add('text-red-400');
+                return;
+            }
+            uploadStatus.textContent = 'جارٍ رفع الصورة...';
+            uploadStatus.classList.remove('hidden', 'text-red-400', 'text-gold-400');
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: 'POST',
+                    body: formData,
+                });
+                const result = await res.json();
+                if (result.success) {
+                    fImage.value = result.data.url;
+                    imagePreview.src = result.data.url;
+                    imagePreview.classList.remove('hidden');
+                    uploadStatus.textContent = 'تم رفع الصورة بنجاح ✅';
+                    uploadStatus.classList.add('text-gold-400');
+                } else {
+                    throw new Error('upload failed');
+                }
+            } catch (err) {
+                uploadStatus.textContent = 'تعذّر رفع الصورة، جربي رابط يدوي بدلها.';
+                uploadStatus.classList.add('text-red-400');
+                console.error(err);
+            }
+        });
+
+        fImage.addEventListener('input', () => {
+            if (fImage.value.trim()) {
+                imagePreview.src = fImage.value.trim();
+                imagePreview.classList.remove('hidden');
+            } else {
+                imagePreview.classList.add('hidden');
+            }
+        });
 
         let editingId = null;
 
         function resetForm() {
             editingId = null;
             form.reset();
+            imagePreview.classList.add('hidden');
+            uploadStatus.classList.add('hidden');
             formHeading.textContent = 'إضافة عقار جديد';
             submitBtn.textContent = 'إضافة العقار';
             cancelEditBtn.classList.add('hidden');
@@ -189,8 +256,14 @@
             fLocation.value = p.location || '';
             fDescription.value = p.description || '';
             fImage.value = p.image || '';
+            if (p.image) {
+                imagePreview.src = p.image;
+                imagePreview.classList.remove('hidden');
+            }
             fType.value = p.type || 'villa';
             fStatus.value = p.status || 'sale';
+            fPrice.value = p.price ?? '';
+            fArea.value = p.areaSqm ?? '';
             fFeature1.value = (p.features && p.features[0]) || '';
             fFeature2.value = (p.features && p.features[1]) || '';
             fFeature3.value = (p.features && p.features[2]) || '';
@@ -215,6 +288,8 @@
                 image: fImage.value.trim(),
                 type: fType.value,
                 status: fStatus.value,
+                price: fPrice.value.trim() ? Number(fPrice.value) : null,
+                areaSqm: fArea.value.trim() ? Number(fArea.value) : null,
                 features: [fFeature1.value.trim(), fFeature2.value.trim(), fFeature3.value.trim()].filter(Boolean),
                 whatsappText: fWhatsapp.value.trim(),
             };

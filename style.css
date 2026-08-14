@@ -197,6 +197,15 @@ button { cursor: pointer; }
 .opacity-50 { opacity: 0.5; }
 .cursor-not-allowed { cursor: not-allowed; }
 
+/* Extra utilities for filters / badges */
+.items-end { align-items: flex-end; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.w-24 { width: 6rem; }
+.w-28 { width: 7rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.top-14 { top: 3.5rem; }
+.left-14 { left: 3.5rem; }
+
 /* Site-specific (from the original <style> block) */
 .hero-bg { background: linear-gradient(rgba(15,15,26,0.85), rgba(15,15,26,0.7)), url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920'); background-size: cover; background-position: center; }
 .card-hover { transition: all 0.4s ease; }
