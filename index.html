@@ -174,7 +174,7 @@
                             </div>
                             <div>
                                 <div class="text-sm text-gray-400">العنوان</div>
-                                <div class="font-bold text-lg">شارع القدس - قلقيلية</div>
+                                <div class="font-bold text-lg">قلقيلية - عزون الشارع الرئيسي</div>
                             </div>
                         </div>
                     </div>
@@ -182,20 +182,19 @@
 
                 <div class="bg-dark-900 rounded-2xl p-8 border border-white/5">
                     <h3 class="text-2xl font-bold mb-6">أرسل لنا رسالتك</h3>
-                    <form onsubmit="event.preventDefault(); alert('تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.');" class="space-y-4">
+                    <form id="contactForm" class="space-y-4">
                         <div class="grid md:grid-cols-2 gap-4">
-                            <input type="text" placeholder="الاسم الكامل" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
-                            <input type="tel" placeholder="رقم الجوال" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                            <input id="cName" type="text" placeholder="الاسم الكامل" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                            <input id="cPhone" type="tel" placeholder="رقم الجوال" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                         </div>
-                        <input type="email" placeholder="البريد الإلكتروني" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
-                        <select class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-gray-400 focus:outline-none focus:border-gold-500 transition">
+                        <select id="cType" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-gray-400 focus:outline-none focus:border-gold-500 transition">
                             <option>نوع العقار المطلوب</option>
                             <option>فيلا</option>
                             <option>شقة</option>
                             <option>أرض</option>
                             <option>استثمار</option>
                         </select>
-                        <textarea rows="4" placeholder="تفاصيل إضافية..." class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
+                        <textarea id="cDetails" rows="4" placeholder="تفاصيل إضافية..." class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
                         <button type="submit" class="w-full bg-gold-500 text-dark-900 py-4 rounded-xl font-bold text-lg hover:bg-gold-400 transition">إرسال الرسالة 📨</button>
                     </form>
                 </div>
@@ -228,10 +227,9 @@
                 <div>
                     <h4 class="font-bold mb-4">تابعنا</h4>
                     <div class="flex gap-3">
-                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📘</a>
-                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📸</a>
-                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">🐦</a>
-                        <a href="#" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">💼</a>
+                        <a href="https://www.facebook.com/people/%D9%85%D9%8A%D8%B1%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%A7%D8%B1%D8%A7%D8%B6%D9%8A/61589756180510/" target="_blank" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📘</a>
+                        <a href="https://www.instagram.com/myrmywlrdy?igsh=MXdvazd0NHd3aHh2Mw==" target="_blank" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">📸</a>
+                        <a href="https://www.tiktok.com/@miramia233?_r=1&_t=ZS-98sgllD4en6" target="_blank" class="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center hover:bg-gold-500 hover:text-dark-900 transition">🎵</a>
                     </div>
                 </div>
             </div>
@@ -285,6 +283,23 @@
                 }
             });
         }
+
+        // Contact form -> WhatsApp
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('cName').value.trim();
+            const phone = document.getElementById('cPhone').value.trim();
+            const type = document.getElementById('cType').value;
+            const details = document.getElementById('cDetails').value.trim();
+
+            let msg = 'مرحباً، معي طلب من موقع ميرمية للعقارات:\n';
+            if (name) msg += `الاسم: ${name}\n`;
+            if (phone) msg += `رقم الجوال: ${phone}\n`;
+            if (type && type !== 'نوع العقار المطلوب') msg += `نوع العقار المطلوب: ${type}\n`;
+            if (details) msg += `تفاصيل إضافية: ${details}\n`;
+
+            window.open('https://wa.me/972566120431?text=' + encodeURIComponent(msg), '_blank');
+        });
     </script>
 
     <!-- Live properties feed from Firestore -->
