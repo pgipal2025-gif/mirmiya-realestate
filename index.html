@@ -103,11 +103,19 @@
             <!-- Price / Area range filters -->
             <div class="flex flex-wrap justify-center items-end gap-3 mb-12">
                 <div>
-                    <label class="block text-gray-400 text-xs mb-1">السعر من ($)</label>
+                    <label class="block text-gray-400 text-xs mb-1">العملة</label>
+                    <select id="priceCurrency" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                        <option value="ILS">شيكل ₪</option>
+                        <option value="USD">دولار $</option>
+                        <option value="JOD">دينار د.أ</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">السعر من</label>
                     <input id="minPrice" type="number" min="0" placeholder="0" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
                 </div>
                 <div>
-                    <label class="block text-gray-400 text-xs mb-1">السعر إلى ($)</label>
+                    <label class="block text-gray-400 text-xs mb-1">السعر إلى</label>
                     <input id="maxPrice" type="number" min="0" placeholder="بدون حد" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
                 </div>
                 <div>
@@ -320,13 +328,16 @@
         let allProperties = [];
         let activeType = 'all';
 
+        const CURRENCY_SYMBOLS = { ILS: '₪', USD: '$', JOD: 'د.أ' };
+
         function buildCard(p) {
             const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
             const statusClass = p.status === 'rent' ? 'bg-green-500 text-white' : 'bg-gold-500 text-dark-900';
             const features = (p.features || []).map(f => `<span>${escapeHtml(f)}</span>`).join('');
             const waText = encodeURIComponent(p.whatsappText || ('مرحباً، أنا مهتم بـ ' + (p.title || '')));
+            const symbol = CURRENCY_SYMBOLS[p.currency] || '';
             const priceLabel = (typeof p.price === 'number' && p.price > 0)
-                ? `$${p.price.toLocaleString('en-US')}`
+                ? `${p.price.toLocaleString('en-US')} ${symbol}`
                 : 'السعر حسب الطلب 💬';
 
             let isNew = false;
@@ -359,6 +370,7 @@
         }
 
         function renderProperties() {
+            const selectedCurrency = document.getElementById('priceCurrency').value;
             const minPrice = parseFloat(document.getElementById('minPrice').value);
             const maxPrice = parseFloat(document.getElementById('maxPrice').value);
             const minArea = parseFloat(document.getElementById('minArea').value);
@@ -369,7 +381,7 @@
             const filtered = allProperties.filter((p) => {
                 if (activeType !== 'all' && p.type !== activeType) return false;
                 if (hasPriceFilter) {
-                    if (typeof p.price !== 'number') return false;
+                    if (typeof p.price !== 'number' || p.currency !== selectedCurrency) return false;
                     if (!isNaN(minPrice) && p.price < minPrice) return false;
                     if (!isNaN(maxPrice) && p.price > maxPrice) return false;
                 }

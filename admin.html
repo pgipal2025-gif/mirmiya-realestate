@@ -88,8 +88,13 @@
                             <option value="rent">للإيجار</option>
                         </select>
                     </div>
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <input id="fPrice" type="number" min="0" placeholder="السعر بالدولار $ (اختياري — يظهر بدلها 'السعر حسب الطلب')" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <input id="fPrice" type="number" min="0" placeholder="السعر (اختياري — بدونها 'السعر حسب الطلب')" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <select id="fCurrency" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
+                            <option value="ILS">شيكل ₪</option>
+                            <option value="USD">دولار $</option>
+                            <option value="JOD">دينار د.أ</option>
+                        </select>
                         <input id="fArea" type="number" min="0" placeholder="المساحة بالمتر المربع (اختياري، للفلترة)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                     </div>
                     <div class="grid md:grid-cols-3 gap-4">
@@ -179,6 +184,7 @@
         const fType = document.getElementById('fType');
         const fStatus = document.getElementById('fStatus');
         const fPrice = document.getElementById('fPrice');
+        const fCurrency = document.getElementById('fCurrency');
         const fArea = document.getElementById('fArea');
         const fFeature1 = document.getElementById('fFeature1');
         const fFeature2 = document.getElementById('fFeature2');
@@ -263,6 +269,7 @@
             fType.value = p.type || 'villa';
             fStatus.value = p.status || 'sale';
             fPrice.value = p.price ?? '';
+            fCurrency.value = p.currency || 'ILS';
             fArea.value = p.areaSqm ?? '';
             fFeature1.value = (p.features && p.features[0]) || '';
             fFeature2.value = (p.features && p.features[1]) || '';
@@ -289,6 +296,7 @@
                 type: fType.value,
                 status: fStatus.value,
                 price: fPrice.value.trim() ? Number(fPrice.value) : null,
+                currency: fPrice.value.trim() ? fCurrency.value : null,
                 areaSqm: fArea.value.trim() ? Number(fArea.value) : null,
                 features: [fFeature1.value.trim(), fFeature2.value.trim(), fFeature3.value.trim()].filter(Boolean),
                 whatsappText: fWhatsapp.value.trim(),
