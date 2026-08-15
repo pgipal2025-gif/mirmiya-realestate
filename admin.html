@@ -70,11 +70,12 @@
                     <textarea id="fDescription" rows="3" required placeholder="وصف العقار" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
 
                     <div class="bg-dark-900 border border-white/10 rounded-xl p-4">
-                        <label class="block text-gray-400 text-sm mb-2">صورة العقار</label>
-                        <input id="fImageFile" type="file" accept="image/*" class="w-full text-sm text-gray-300 mb-2">
+                        <label class="block text-gray-400 text-sm mb-2">صور العقار (حتى 5 صور — أول صورة هي الصورة الرئيسية)</label>
+                        <input id="fImageFiles" type="file" accept="image/*" multiple class="w-full text-sm text-gray-300 mb-2">
+                        <p class="text-gray-500 text-xs mb-2">لاختيار أكتر من صورة دفعة وحدة: اضغطي مفتاح Ctrl وانتِ تختاري الصور بنافذة الجهاز.</p>
                         <p id="uploadStatus" class="hidden text-sm mb-2"></p>
-                        <input id="fImage" type="url" required placeholder="رابط صورة العقار (يتعبى تلقائياً بعد الرفع، أو الصقي رابط جاهز)" class="w-full bg-dark-800 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
-                        <img id="imagePreview" class="hidden w-full h-40 object-cover rounded-lg mt-3">
+                        <div id="imagesPreview" class="grid grid-cols-3 md:grid-cols-5 gap-2 mt-2"></div>
+                        <p class="text-gray-500 text-xs mt-2">اضغطي على الصورة لحذفها من القائمة قبل الحفظ.</p>
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-4">
@@ -177,10 +178,9 @@
         const fTitle = document.getElementById('fTitle');
         const fLocation = document.getElementById('fLocation');
         const fDescription = document.getElementById('fDescription');
-        const fImage = document.getElementById('fImage');
-        const fImageFile = document.getElementById('fImageFile');
+        const fImageFiles = document.getElementById('fImageFiles');
         const uploadStatus = document.getElementById('uploadStatus');
-        const imagePreview = document.getElementById('imagePreview');
+        const imagesPreview = document.getElementById('imagesPreview');
         const fType = document.getElementById('fType');
         const fStatus = document.getElementById('fStatus');
         const fPrice = document.getElementById('fPrice');
@@ -191,52 +191,75 @@
         const fFeature3 = document.getElementById('fFeature3');
         const fWhatsapp = document.getElementById('fWhatsapp');
 
+        const MAX_IMAGES = 5;
+        let currentImages = [];
+
+        function renderImagesPreview() {
+            imagesPreview.innerHTML = '';
+            currentImages.forEach((url, idx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'relative cursor-pointer';
+                wrap.innerHTML = `
+                    <img src="${url}" class="w-full h-20 object-cover rounded-lg border ${idx === 0 ? 'border-gold-500' : 'border-white/10'}">
+                    ${idx === 0 ? '<span class="absolute bottom-1 right-1 bg-gold-500 text-dark-900 text-xs px-1.5 py-0.5 rounded font-bold">رئيسية</span>' : ''}
+                    <span class="absolute top-1 left-1 bg-red-500/80 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">✕</span>
+                `;
+                wrap.addEventListener('click', () => {
+                    currentImages.splice(idx, 1);
+                    renderImagesPreview();
+                });
+                imagesPreview.appendChild(wrap);
+            });
+        }
+
         // --- Image upload (imgbb — free, no card required) ---
         // Get a free key at https://api.imgbb.com/ and paste it below.
         const IMGBB_API_KEY = 'e82a114d5766f8038ea549a7dd69e1bf';
 
-        fImageFile.addEventListener('change', async () => {
-            const file = fImageFile.files[0];
-            if (!file) return;
+        fImageFiles.addEventListener('change', async () => {
+            const files = Array.from(fImageFiles.files);
+            if (!files.length) return;
             if (IMGBB_API_KEY === 'PASTE_YOUR_IMGBB_KEY_HERE') {
-                uploadStatus.textContent = 'رفع الصور غير مفعّل بعد — الصقي رابط صورة يدوياً بالخانة تحت.';
+                uploadStatus.textContent = 'رفع الصور غير مفعّل بعد.';
                 uploadStatus.classList.remove('hidden', 'text-gold-400');
                 uploadStatus.classList.add('text-red-400');
                 return;
             }
-            uploadStatus.textContent = 'جارٍ رفع الصورة...';
-            uploadStatus.classList.remove('hidden', 'text-red-400', 'text-gold-400');
-            try {
-                const formData = new FormData();
-                formData.append('image', file);
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                    method: 'POST',
-                    body: formData,
-                });
-                const result = await res.json();
-                if (result.success) {
-                    fImage.value = result.data.url;
-                    imagePreview.src = result.data.url;
-                    imagePreview.classList.remove('hidden');
-                    uploadStatus.textContent = 'تم رفع الصورة بنجاح ✅';
-                    uploadStatus.classList.add('text-gold-400');
-                } else {
-                    throw new Error('upload failed');
-                }
-            } catch (err) {
-                uploadStatus.textContent = 'تعذّر رفع الصورة، جربي رابط يدوي بدلها.';
+            const room = MAX_IMAGES - currentImages.length;
+            if (room <= 0) {
+                uploadStatus.textContent = `وصلتي للحد الأقصى (${MAX_IMAGES} صور). احذفي صورة أول.`;
+                uploadStatus.classList.remove('hidden', 'text-gold-400');
                 uploadStatus.classList.add('text-red-400');
-                console.error(err);
+                fImageFiles.value = '';
+                return;
             }
-        });
-
-        fImage.addEventListener('input', () => {
-            if (fImage.value.trim()) {
-                imagePreview.src = fImage.value.trim();
-                imagePreview.classList.remove('hidden');
-            } else {
-                imagePreview.classList.add('hidden');
+            const toUpload = files.slice(0, room);
+            uploadStatus.textContent = `جارٍ رفع ${toUpload.length} صورة...`;
+            uploadStatus.classList.remove('hidden', 'text-red-400', 'text-gold-400');
+            let uploadedCount = 0;
+            for (const file of toUpload) {
+                try {
+                    const formData = new FormData();
+                    formData.append('image', file);
+                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    const result = await res.json();
+                    if (result.success) {
+                        currentImages.push(result.data.url);
+                        uploadedCount++;
+                        renderImagesPreview();
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
             }
+            uploadStatus.textContent = uploadedCount === toUpload.length
+                ? `تم رفع ${uploadedCount} صورة بنجاح ✅`
+                : `تم رفع ${uploadedCount} من ${toUpload.length} صورة فقط.`;
+            uploadStatus.classList.add(uploadedCount === toUpload.length ? 'text-gold-400' : 'text-red-400');
+            fImageFiles.value = '';
         });
 
         let editingId = null;
@@ -244,7 +267,8 @@
         function resetForm() {
             editingId = null;
             form.reset();
-            imagePreview.classList.add('hidden');
+            currentImages = [];
+            renderImagesPreview();
             uploadStatus.classList.add('hidden');
             formHeading.textContent = 'إضافة عقار جديد';
             submitBtn.textContent = 'إضافة العقار';
@@ -261,11 +285,8 @@
             fTitle.value = p.title || '';
             fLocation.value = p.location || '';
             fDescription.value = p.description || '';
-            fImage.value = p.image || '';
-            if (p.image) {
-                imagePreview.src = p.image;
-                imagePreview.classList.remove('hidden');
-            }
+            currentImages = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image ? [p.image] : []);
+            renderImagesPreview();
             fType.value = p.type || 'villa';
             fStatus.value = p.status || 'sale';
             fPrice.value = p.price ?? '';
@@ -288,11 +309,18 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (currentImages.length === 0) {
+                formMsg.textContent = 'لازم صورة وحدة على الأقل.';
+                formMsg.classList.remove('hidden', 'text-gold-400');
+                formMsg.classList.add('text-red-400');
+                return;
+            }
             const data = {
                 title: fTitle.value.trim(),
                 location: fLocation.value.trim(),
                 description: fDescription.value.trim(),
-                image: fImage.value.trim(),
+                images: currentImages,
+                image: currentImages[0],
                 type: fType.value,
                 status: fStatus.value,
                 price: fPrice.value.trim() ? Number(fPrice.value) : null,
