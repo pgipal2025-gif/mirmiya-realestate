@@ -59,6 +59,17 @@
                 <button id="seedBtn" class="bg-white/10 hover:bg-gold-500 hover:text-dark-900 px-5 py-2.5 rounded-lg font-semibold text-sm transition">إضافة عقارات تجريبية</button>
             </div>
 
+            <!-- Facebook latest post link -->
+            <div class="bg-dark-800 rounded-2xl p-6 border border-white/5 mb-8">
+                <h3 class="font-bold mb-1">آخر منشور من فيسبوك</h3>
+                <p class="text-gray-400 text-sm mb-4">الصقي هون رابط أي منشور جديد نشرتيه على صفحة الفيسبوك، وراح يظهر تلقائياً بالموقع.</p>
+                <div class="flex flex-wrap gap-3">
+                    <input id="fbPostUrl" type="url" placeholder="https://www.facebook.com/.../posts/..." class="flex-1 min-w-[250px] bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                    <button id="saveFbPostBtn" class="bg-gold-500 text-dark-900 px-5 py-2.5 rounded-lg font-semibold text-sm hover:bg-gold-400 transition">حفظ الرابط</button>
+                </div>
+                <p id="fbPostMsg" class="hidden text-sm mt-2"></p>
+            </div>
+
             <!-- Add / Edit form -->
             <div class="bg-dark-800 rounded-2xl p-8 border border-white/5 mb-8">
                 <h3 id="formHeading" class="text-xl font-bold mb-6">إضافة عقار جديد</h3>
@@ -126,7 +137,7 @@
         import { auth, db } from './firebase-init.js';
         import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
-            collection, query, orderBy, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDoc, serverTimestamp
+            collection, query, orderBy, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDoc, setDoc, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         function escapeHtml(str) {
@@ -377,6 +388,37 @@
             });
             listEl.querySelectorAll('.edit-btn').forEach((btn) => btn.addEventListener('click', () => startEdit(btn.dataset.id)));
             listEl.querySelectorAll('.delete-btn').forEach((btn) => btn.addEventListener('click', () => handleDelete(btn.dataset.id)));
+        });
+
+        // --- Facebook latest post link ---
+        const fbPostUrlInput = document.getElementById('fbPostUrl');
+        const fbPostMsg = document.getElementById('fbPostMsg');
+
+        getDoc(doc(db, 'settings', 'social')).then((snap) => {
+            if (snap.exists() && snap.data().lastFacebookPostUrl) {
+                fbPostUrlInput.value = snap.data().lastFacebookPostUrl;
+            }
+        });
+
+        document.getElementById('saveFbPostBtn').addEventListener('click', async () => {
+            const url = fbPostUrlInput.value.trim();
+            if (!url) {
+                fbPostMsg.textContent = 'الصقي رابط منشور صحيح أول.';
+                fbPostMsg.classList.remove('hidden', 'text-gold-400');
+                fbPostMsg.classList.add('text-red-400');
+                return;
+            }
+            try {
+                await setDoc(doc(db, 'settings', 'social'), { lastFacebookPostUrl: url }, { merge: true });
+                fbPostMsg.textContent = 'تم الحفظ ✅ — راح يظهر بالموقع خلال ثواني.';
+                fbPostMsg.classList.remove('hidden', 'text-red-400');
+                fbPostMsg.classList.add('text-gold-400');
+            } catch (err) {
+                fbPostMsg.textContent = 'حدث خطأ، حاولي مرة ثانية.';
+                fbPostMsg.classList.remove('hidden', 'text-gold-400');
+                fbPostMsg.classList.add('text-red-400');
+                console.error(err);
+            }
         });
 
         // --- Seed sample data ---

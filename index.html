@@ -180,19 +180,10 @@
             <div class="text-center mb-12">
                 <span class="text-gold-400 font-semibold text-sm tracking-wider">📘 تابعونا</span>
                 <h2 class="text-3xl md:text-5xl font-bold mt-3 mb-4">آخر أخبارنا على فيسبوك</h2>
-                <p class="text-gray-400 max-w-xl mx-auto">كل منشور جديد على صفحتنا بيظهر هون تلقائياً</p>
+                <p class="text-gray-400 max-w-xl mx-auto" id="fbFeedSubtitle">جارٍ التحميل...</p>
             </div>
             <div class="flex justify-center">
-                <div class="fb-page"
-                     data-href="https://www.facebook.com/people/%D9%85%D9%8A%D8%B1%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%A7%D8%B1%D8%A7%D8%B6%D9%8A/61589756180510/"
-                     data-tabs="timeline"
-                     data-width="500"
-                     data-height="600"
-                     data-small-header="false"
-                     data-adapt-container-width="true"
-                     data-hide-cover="false"
-                     data-show-facepile="false">
-                </div>
+                <div id="fbPostContainer"></div>
             </div>
         </div>
     </section>
@@ -344,7 +335,7 @@
     <!-- Live properties feed from Firestore -->
     <script type="module">
         import { db } from './firebase-init.js';
-        import { collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { collection, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, (m) => ({
@@ -538,6 +529,44 @@
         document.addEventListener('click', () => {
             document.querySelectorAll('.share-menu').forEach((m) => m.classList.add('hidden'));
         });
+
+        // --- Latest Facebook post (reliable alternative to Facebook's Page timeline widget) ---
+        const FB_PAGE_URL = 'https://www.facebook.com/people/%D9%85%D9%8A%D8%B1%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D8%B9%D9%82%D8%A7%D8%B1%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%A7%D8%B1%D8%A7%D8%B6%D9%8A/61589756180510/';
+        const fbFeedSubtitle = document.getElementById('fbFeedSubtitle');
+        const fbPostContainer = document.getElementById('fbPostContainer');
+
+        function renderFacebookFallback() {
+            fbFeedSubtitle.textContent = 'تابعوا صفحتنا لمشاهدة آخر العقارات والعروض';
+            fbPostContainer.innerHTML = `
+                <a href="${FB_PAGE_URL}" target="_blank" class="inline-flex items-center gap-2 bg-gold-500 text-dark-900 px-6 py-3 rounded-full font-bold hover:bg-gold-400 transition">
+                    زوروا صفحتنا على فيسبوك 📘
+                </a>
+            `;
+        }
+
+        function renderFacebookPost(url) {
+            fbFeedSubtitle.textContent = 'آخر منشور من صفحتنا';
+            fbPostContainer.innerHTML = `<div class="fb-post" data-href="${url}" data-width="500"></div>`;
+            if (window.FB && window.FB.XFBML) {
+                window.FB.XFBML.parse(fbPostContainer);
+            }
+        }
+
+        getDoc(doc(db, 'settings', 'social')).then((snap) => {
+            const url = snap.exists() ? snap.data().lastFacebookPostUrl : null;
+            if (url) {
+                if (window.FB) {
+                    renderFacebookPost(url);
+                } else {
+                    window.fbAsyncInit = function () {
+                        window.FB.init({ xfbml: true, version: 'v19.0' });
+                        renderFacebookPost(url);
+                    };
+                }
+            } else {
+                renderFacebookFallback();
+            }
+        }).catch(() => renderFacebookFallback());
     </script>
 </body>
 </html>
