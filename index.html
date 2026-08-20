@@ -126,12 +126,8 @@
                     <select id="priceRange" class="w-40 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition"></select>
                 </div>
                 <div>
-                    <label class="block text-gray-400 text-xs mb-1">المساحة من (م²)</label>
-                    <input id="minArea" type="number" min="0" placeholder="0" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
-                </div>
-                <div>
-                    <label class="block text-gray-400 text-xs mb-1">المساحة إلى (م²)</label>
-                    <input id="maxArea" type="number" min="0" placeholder="بدون حد" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                    <label class="block text-gray-400 text-xs mb-1">نطاق المساحة</label>
+                    <select id="areaRange" class="w-40 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition"></select>
                 </div>
                 <button onclick="applyPriceAreaFilter()" class="bg-gold-500 text-dark-900 px-5 py-2 rounded-lg font-semibold text-sm hover:bg-gold-400 transition">تطبيق الفلتر</button>
                 <button onclick="resetAllFilters()" class="bg-white/10 text-gray-300 px-5 py-2 rounded-lg font-semibold text-sm hover:bg-white/20 transition">إعادة تعيين</button>
@@ -375,6 +371,28 @@
             priceRangeEl.innerHTML = buildPriceRangeOptions(priceCurrencyEl.value);
         });
 
+        function buildAreaRangeOptions() {
+            const firstBucketMax = 300;
+            const step = 200;
+            const bucketsCount = 10;
+            const boundaries = [0, firstBucketMax];
+            for (let i = 1; i < bucketsCount; i++) {
+                boundaries.push(boundaries[boundaries.length - 1] + step);
+            }
+            let html = '<option value="">أي مساحة</option>';
+            for (let i = 0; i < boundaries.length - 1; i++) {
+                const min = boundaries[i];
+                const max = boundaries[i + 1];
+                html += `<option value="${min}-${max}">${min.toLocaleString('en-US')} - ${max.toLocaleString('en-US')} م²</option>`;
+            }
+            const topMin = boundaries[boundaries.length - 1];
+            html += `<option value="${topMin}-">أكثر من ${topMin.toLocaleString('en-US')} م²</option>`;
+            return html;
+        }
+
+        const areaRangeEl = document.getElementById('areaRange');
+        areaRangeEl.innerHTML = buildAreaRangeOptions();
+
         function buildCard(p) {
             const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
             const statusClass = p.status === 'rent' ? 'bg-green-500 text-white' : 'bg-gold-500 text-dark-900';
@@ -503,15 +521,20 @@
             const selectedCurrency = document.getElementById('priceCurrency').value;
             const rangeValue = document.getElementById('priceRange').value;
             const selectedCity = document.getElementById('cityFilter').value;
-            const minArea = parseFloat(document.getElementById('minArea').value);
-            const maxArea = parseFloat(document.getElementById('maxArea').value);
-            const hasAreaFilter = !isNaN(minArea) || !isNaN(maxArea);
+            const areaRangeValue = document.getElementById('areaRange').value;
 
             let rangeMin = null, rangeMax = null;
             if (rangeValue) {
                 const parts = rangeValue.split('-');
                 rangeMin = parts[0] === '' ? null : Number(parts[0]);
                 rangeMax = parts[1] === '' ? null : Number(parts[1]);
+            }
+
+            let areaMin = null, areaMax = null;
+            if (areaRangeValue) {
+                const parts = areaRangeValue.split('-');
+                areaMin = parts[0] === '' ? null : Number(parts[0]);
+                areaMax = parts[1] === '' ? null : Number(parts[1]);
             }
 
             const filtered = allProperties.filter((p) => {
@@ -522,10 +545,10 @@
                     if (rangeMin !== null && p.price < rangeMin) return false;
                     if (rangeMax !== null && p.price >= rangeMax) return false;
                 }
-                if (hasAreaFilter) {
+                if (areaRangeValue) {
                     if (typeof p.areaSqm !== 'number') return false;
-                    if (!isNaN(minArea) && p.areaSqm < minArea) return false;
-                    if (!isNaN(maxArea) && p.areaSqm > maxArea) return false;
+                    if (areaMin !== null && p.areaSqm < areaMin) return false;
+                    if (areaMax !== null && p.areaSqm >= areaMax) return false;
                 }
                 return true;
             });
@@ -568,8 +591,7 @@
         window.resetAllFilters = function () {
             document.getElementById('priceRange').value = '';
             document.getElementById('cityFilter').value = '';
-            document.getElementById('minArea').value = '';
-            document.getElementById('maxArea').value = '';
+            document.getElementById('areaRange').value = '';
             window.setTypeFilter('all');
         };
 
