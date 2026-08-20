@@ -101,11 +101,18 @@
                 <button onclick="setTypeFilter('all')" class="filter-btn active bg-gold-500 text-dark-900 px-6 py-2.5 rounded-full font-semibold transition" data-filter="all">الكل</button>
                 <button onclick="setTypeFilter('villa')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="villa">🏡 فلل</button>
                 <button onclick="setTypeFilter('apartment')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="apartment">🏢 شقق</button>
+                <button onclick="setTypeFilter('house')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="house">🏠 بيوت</button>
                 <button onclick="setTypeFilter('land')" class="filter-btn bg-white/10 text-gray-300 px-6 py-2.5 rounded-full font-semibold hover:bg-white/20 transition" data-filter="land">🌳 أراضي</button>
             </div>
 
-            <!-- Price / Area range filters -->
+            <!-- Price / Area / City filters -->
             <div class="flex flex-wrap justify-center items-end gap-3 mb-12">
+                <div>
+                    <label class="block text-gray-400 text-xs mb-1">المدينة/القرية</label>
+                    <select id="cityFilter" class="w-32 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                        <option value="">كل المدن</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-gray-400 text-xs mb-1">العملة</label>
                     <select id="priceCurrency" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
@@ -115,12 +122,8 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-gray-400 text-xs mb-1">السعر من</label>
-                    <input id="minPrice" type="number" min="0" placeholder="0" class="w-24 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
-                </div>
-                <div>
-                    <label class="block text-gray-400 text-xs mb-1">السعر إلى</label>
-                    <input id="maxPrice" type="number" min="0" placeholder="بدون حد" class="w-28 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition">
+                    <label class="block text-gray-400 text-xs mb-1">نطاق السعر</label>
+                    <select id="priceRange" class="w-40 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-gold-500 transition"></select>
                 </div>
                 <div>
                     <label class="block text-gray-400 text-xs mb-1">المساحة من (م²)</label>
@@ -348,6 +351,29 @@
         let activeType = 'all';
 
         const CURRENCY_SYMBOLS = { ILS: '₪', USD: '$', JOD: 'د.أ' };
+        const CURRENCY_STEPS = { ILS: 50000, USD: 10000, JOD: 10000 };
+        const RANGE_BUCKETS = 10;
+
+        function buildPriceRangeOptions(currency) {
+            const step = CURRENCY_STEPS[currency] || 10000;
+            const symbol = CURRENCY_SYMBOLS[currency] || '';
+            let html = '<option value="">أي سعر</option>';
+            for (let i = 0; i < RANGE_BUCKETS; i++) {
+                const min = i * step;
+                const max = min + step;
+                html += `<option value="${min}-${max}">${min.toLocaleString('en-US')} - ${max.toLocaleString('en-US')} ${symbol}</option>`;
+            }
+            const topMin = RANGE_BUCKETS * step;
+            html += `<option value="${topMin}-">أكثر من ${topMin.toLocaleString('en-US')} ${symbol}</option>`;
+            return html;
+        }
+
+        const priceCurrencyEl = document.getElementById('priceCurrency');
+        const priceRangeEl = document.getElementById('priceRange');
+        priceRangeEl.innerHTML = buildPriceRangeOptions(priceCurrencyEl.value);
+        priceCurrencyEl.addEventListener('change', () => {
+            priceRangeEl.innerHTML = buildPriceRangeOptions(priceCurrencyEl.value);
+        });
 
         function buildCard(p) {
             const statusLabel = p.status === 'rent' ? 'للإيجار' : 'للبيع';
@@ -366,14 +392,29 @@
             }
 
             const images = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
-            const hasGallery = images.length > 1;
+            const media = [];
+            if (p.videoUrl) media.push({ type: 'video', url: p.videoUrl });
+            images.forEach((url) => media.push({ type: 'image', url }));
+            const hasGallery = media.length > 1;
+
+            function renderMediaTag(item) {
+                if (!item) return '';
+                if (item.type === 'video') {
+                    const yt = item.url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+                    if (yt) {
+                        return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                    }
+                    return `<video class="w-full h-full object-cover" src="${escapeHtml(item.url)}" controls></video>`;
+                }
+                return `<img class="w-full h-full object-cover hover:scale-110 transition duration-700" src="${escapeHtml(item.url)}" alt="${escapeHtml(p.title || '')}">`;
+            }
 
             const card = document.createElement('div');
             card.className = 'property-card card-hover bg-dark-900 rounded-2xl overflow-hidden border border-white/5';
             card.dataset.type = p.type || 'villa';
             card.innerHTML = `
                 <div class="relative h-64 overflow-hidden">
-                    <img class="gallery-img w-full h-full object-cover hover:scale-110 transition duration-700" src="${escapeHtml(images[0] || '')}" alt="${escapeHtml(p.title || '')}">
+                    <div class="gallery-media w-full h-full">${renderMediaTag(media[0])}</div>
                     <div class="absolute top-4 right-4 ${statusClass} px-3 py-1 rounded-full text-sm font-bold">${statusLabel}</div>
                     ${isNew ? '<div class="absolute top-4 left-4 bg-gold-400 text-dark-900 px-3 py-1 rounded-full text-xs font-bold">🆕 جديد</div>' : ''}
                     ${hasGallery ? `
@@ -432,25 +473,25 @@
 
             if (hasGallery) {
                 let idx = 0;
-                const imgEl = card.querySelector('.gallery-img');
+                const mediaEl = card.querySelector('.gallery-media');
                 const dotsEl = card.querySelector('.gallery-dots');
-                dotsEl.innerHTML = images.map((_, i) =>
+                dotsEl.innerHTML = media.map((_, i) =>
                     `<span class="w-1.5 h-1.5 rounded-full ${i === 0 ? 'bg-gold-400' : 'bg-white/40'}"></span>`
                 ).join('');
                 function updateGallery() {
-                    imgEl.src = images[idx];
+                    mediaEl.innerHTML = renderMediaTag(media[idx]);
                     dotsEl.querySelectorAll('span').forEach((d, i) => {
                         d.className = `w-1.5 h-1.5 rounded-full ${i === idx ? 'bg-gold-400' : 'bg-white/40'}`;
                     });
                 }
                 card.querySelector('.gallery-prev').addEventListener('click', (e) => {
                     e.stopPropagation();
-                    idx = (idx - 1 + images.length) % images.length;
+                    idx = (idx - 1 + media.length) % media.length;
                     updateGallery();
                 });
                 card.querySelector('.gallery-next').addEventListener('click', (e) => {
                     e.stopPropagation();
-                    idx = (idx + 1) % images.length;
+                    idx = (idx + 1) % media.length;
                     updateGallery();
                 });
             }
@@ -460,19 +501,26 @@
 
         function renderProperties() {
             const selectedCurrency = document.getElementById('priceCurrency').value;
-            const minPrice = parseFloat(document.getElementById('minPrice').value);
-            const maxPrice = parseFloat(document.getElementById('maxPrice').value);
+            const rangeValue = document.getElementById('priceRange').value;
+            const selectedCity = document.getElementById('cityFilter').value;
             const minArea = parseFloat(document.getElementById('minArea').value);
             const maxArea = parseFloat(document.getElementById('maxArea').value);
-            const hasPriceFilter = !isNaN(minPrice) || !isNaN(maxPrice);
             const hasAreaFilter = !isNaN(minArea) || !isNaN(maxArea);
+
+            let rangeMin = null, rangeMax = null;
+            if (rangeValue) {
+                const parts = rangeValue.split('-');
+                rangeMin = parts[0] === '' ? null : Number(parts[0]);
+                rangeMax = parts[1] === '' ? null : Number(parts[1]);
+            }
 
             const filtered = allProperties.filter((p) => {
                 if (activeType !== 'all' && p.type !== activeType) return false;
-                if (hasPriceFilter) {
+                if (selectedCity && p.city !== selectedCity) return false;
+                if (rangeValue) {
                     if (typeof p.price !== 'number' || p.currency !== selectedCurrency) return false;
-                    if (!isNaN(minPrice) && p.price < minPrice) return false;
-                    if (!isNaN(maxPrice) && p.price > maxPrice) return false;
+                    if (rangeMin !== null && p.price < rangeMin) return false;
+                    if (rangeMax !== null && p.price >= rangeMax) return false;
                 }
                 if (hasAreaFilter) {
                     if (typeof p.areaSqm !== 'number') return false;
@@ -488,6 +536,15 @@
                 return;
             }
             filtered.forEach((p) => grid.appendChild(buildCard(p)));
+        }
+
+        function updateCityFilterOptions() {
+            const cityFilterEl = document.getElementById('cityFilter');
+            const currentValue = cityFilterEl.value;
+            const cities = [...new Set(allProperties.map((p) => p.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+            cityFilterEl.innerHTML = '<option value="">كل المدن</option>' +
+                cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (cities.includes(currentValue)) cityFilterEl.value = currentValue;
         }
 
         window.setTypeFilter = function (type) {
@@ -509,8 +566,8 @@
         };
 
         window.resetAllFilters = function () {
-            document.getElementById('minPrice').value = '';
-            document.getElementById('maxPrice').value = '';
+            document.getElementById('priceRange').value = '';
+            document.getElementById('cityFilter').value = '';
             document.getElementById('minArea').value = '';
             document.getElementById('maxArea').value = '';
             window.setTypeFilter('all');
@@ -520,6 +577,7 @@
 
         onSnapshot(q, (snapshot) => {
             allProperties = snapshot.docs.map((docSnap) => docSnap.data());
+            updateCityFilterOptions();
             renderProperties();
         }, (error) => {
             grid.innerHTML = '<p class="text-gray-400 text-center" style="grid-column: 1 / -1;">تعذّر تحميل العقارات حالياً.</p>';

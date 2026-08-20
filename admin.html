@@ -76,8 +76,9 @@
                 <form id="propertyForm" class="space-y-4">
                     <div class="grid md:grid-cols-2 gap-4">
                         <input id="fTitle" type="text" required placeholder="عنوان العقار (مثال: فيلا فاخرة 5 غرف)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
-                        <input id="fLocation" type="text" required placeholder="الموقع (مثال: قلقيلية - مركز المدينة)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <input id="fCity" type="text" required placeholder="المدينة/القرية (مثال: قلقيلية)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                     </div>
+                    <input id="fLocation" type="text" required placeholder="تفاصيل الموقع (مثال: مركز المدينة - قرب المسجد)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
                     <textarea id="fDescription" rows="3" required placeholder="وصف العقار" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition"></textarea>
 
                     <div class="bg-dark-900 border border-white/10 rounded-xl p-4">
@@ -89,10 +90,16 @@
                         <p class="text-gray-500 text-xs mt-2">اضغطي على الصورة لحذفها من القائمة قبل الحفظ.</p>
                     </div>
 
+                    <div>
+                        <input id="fVideoUrl" type="url" placeholder="رابط فيديو للعقار (اختياري — رابط يوتيوب أو رابط فيديو مباشر)" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500 transition">
+                        <p class="text-gray-500 text-xs mt-1">إذا حطيتي رابط فيديو، بيظهر أول شي بمعرض صور العقار بالموقع.</p>
+                    </div>
+
                     <div class="grid md:grid-cols-2 gap-4">
                         <select id="fType" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
                             <option value="villa">🏡 فيلا</option>
                             <option value="apartment">🏢 شقة</option>
+                            <option value="house">🏠 بيت</option>
                             <option value="land">🌳 أرض</option>
                         </select>
                         <select id="fStatus" class="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 transition">
@@ -188,6 +195,8 @@
         const formMsg = document.getElementById('formMsg');
         const fTitle = document.getElementById('fTitle');
         const fLocation = document.getElementById('fLocation');
+        const fCity = document.getElementById('fCity');
+        const fVideoUrl = document.getElementById('fVideoUrl');
         const fDescription = document.getElementById('fDescription');
         const fImageFiles = document.getElementById('fImageFiles');
         const uploadStatus = document.getElementById('uploadStatus');
@@ -295,6 +304,8 @@
             editingId = id;
             fTitle.value = p.title || '';
             fLocation.value = p.location || '';
+            fCity.value = p.city || '';
+            fVideoUrl.value = p.videoUrl || '';
             fDescription.value = p.description || '';
             currentImages = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image ? [p.image] : []);
             renderImagesPreview();
@@ -329,6 +340,8 @@
             const data = {
                 title: fTitle.value.trim(),
                 location: fLocation.value.trim(),
+                city: fCity.value.trim(),
+                videoUrl: fVideoUrl.value.trim() || null,
                 description: fDescription.value.trim(),
                 images: currentImages,
                 image: currentImages[0],
